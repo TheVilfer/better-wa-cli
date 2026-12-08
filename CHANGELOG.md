@@ -1,5 +1,9 @@
 # Changelog
 
+## better-wa-cli 0.4.1 - 2026-12-08
+
+- Onboard: fix the setup page staying blank after the logo since 0.3.0 (a syntax error in its script); a test now compiles the page script so this cannot ship again.
+
 ## better-wa-cli 0.4.0 - 2026-12-08
 
 - History: `history fill` now backfills several chats one after another (select with `--chat`, `--query` or `--kind`) instead of only planning with `--dry-run`, with per-chat results and failures that do not stop the other chats.
