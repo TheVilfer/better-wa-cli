@@ -59,7 +59,15 @@ paste raw messages back. Reading the mirror does not mark anything read on the p
   JID afterwards. On reads `--chat` also accepts a phone number or an exact local name.
 - Paging: repeat the same command and filters with `--cursor <.data.page.next_cursor>` while
   `.data.page.has_more` is true. The human hint about the cursor goes to stderr.
-- Missing older messages: `history coverage --chat <jid>`; `history backfill --chat <jid>
-  --count 50` asks the phone (it must be online).
+- Missing older messages: check `history coverage --chat <jid>` (OLDEST column), then ask the
+  phone with `history fill --chat <jid> [--chat <jid2>…] --since <date or 3y>` (a local write;
+  the phone must be online). It walks back in batches of up to 500 messages (100 batches per chat
+  by default) and stops each chat at `--since`, at the start of the chat or when the phone sends
+  nothing older. When the user asks for a period ("за 3 года", "since 2023"), pass it as `--since`
+  instead of a small `--count`. It can take minutes per chat: run it in the background and wait.
+  Read `results[].oldest_after` and `stop_reason` (`since_reached`, `start_of_history_reached`,
+  `no_older_messages_added`, `no_messages_returned`); `error` on one chat does not stop the others,
+  so rerun just the failed chats. A chat with no local message (`blocked`) needs `wacli sync` first.
+  `history backfill --chat <jid> --since …` does the same for one chat.
 - Media: `media download --chat <jid> --id <MsgID> --output ~/Downloads/wa/` (needs `--output`
   under `--read-only`).

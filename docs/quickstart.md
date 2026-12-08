@@ -99,6 +99,7 @@ Recipient resolution and disambiguation (`--pick N`, ambiguous-name prompts), li
 ```bash
 wacli history coverage --include-blocked
 wacli history fill --dry-run --limit 20
+wacli history fill --chat 1234567890@s.whatsapp.net --since 3y
 wacli history backfill --chat 1234567890@s.whatsapp.net --requests 10 --count 50
 ```
 

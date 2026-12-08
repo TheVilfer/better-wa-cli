@@ -32,7 +32,7 @@ year, up to 3 years, or all the phone sends), links the device, waits for the fi
 mode. If the user needs old messages (a year or more back), pass `--history 1y`, `3y` or `all` to
 preselect it; the page still lets them change it. The choice only works while linking: on an
 already linked device onboard emits `history_ignored`, and getting more history means `wacli auth
-logout` and onboarding again, or `history backfill` per chat. A deep sync arrives in chunks and the
+logout` and onboarding again, or `history fill --chat … --since …` for the chats that matter. A deep sync arrives in chunks and the
 phone may pause it: `done` does not mean all of it came. Keep `wacli sync --follow` running afterwards
 (or run `wacli sync --once` later) and the rest arrives without linking again. Without a browser,
 routes B and C take `--full-history --history-days 1095 --history-size-mb 10240` and a longer
@@ -88,7 +88,7 @@ For single-result commands, `--json` returns one line on stdout: `{"success":tru
 | `authenticated:false` in `doctor`, or `not authenticated; run wacli auth` | Not linked: see [Link the account](#link-the-account) (browser page, pairing code or QR file). |
 | `session_revoked` / `logged_out` | Device was unlinked on the phone: `wacli onboard --json` again. |
 | store lock error on a write | Another `wacli` (usually `sync --follow`) holds it; sends delegate once it finished startup, else `--lock-wait 30s`. |
-| Old messages missing | `history coverage --chat <JID>`; `history backfill --chat <JID> --count 50` asks the phone (a write; the phone must be online). |
+| Old messages missing | `history coverage --chat <JID>`; `history fill --chat <JID> --since 3y` asks the phone (a write; the phone must be online). See reading.md. |
 | `fts_enabled:false` | Search falls back to LIKE: works, just slower and without ranking. |
 | Sent but recipient didn't get it | `sent:true` is acceptance, not delivery; check `messages list --chat <JID> --from-me`. |
 
