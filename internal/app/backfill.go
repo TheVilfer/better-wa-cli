@@ -23,6 +23,9 @@ type BackfillOptions struct {
 	Requests       int
 	WaitPerRequest time.Duration
 	IdleExit       time.Duration
+	// Since stops the backfill once the oldest local message of the chat is
+	// at or before this time. Zero means no date bound.
+	Since time.Time
 }
 
 const (
@@ -38,6 +41,12 @@ type BackfillResult struct {
 	ResponsesSeen  int
 	MessagesAdded  int64
 	MessagesSynced int64
+	// StopReason says why the backfill stopped before using all requests:
+	// since_reached, no_older_messages_added, no_messages_returned or
+	// start_of_history_reached. Empty when every request was used.
+	StopReason string
+	// OldestTS is the oldest local message of the chat after the backfill.
+	OldestTS time.Time
 }
 
 type onDemandResponse struct {
@@ -132,6 +141,7 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
 
 	var requestsSent int
 	var responsesSeen int
+	var stopReason string
 	errResponseTimeout := errors.New("timed out waiting for on-demand history sync response")
 	request := func(ctx context.Context, anchor store.MessageInfo, requestChat types.JID) (onDemandResponse, error) {
 		if err := ctx.Err(); err != nil {
@@ -234,6 +244,15 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
 					}
 					return err
 				}
+				if !opts.Since.IsZero() && !oldest.Timestamp.After(opts.Since) {
+					stopReason = "since_reached"
+					a.emitOrPrint("backfill_stopped", map[string]any{
+						"chat_jid": chatStr,
+						"reason":   stopReason,
+						"since":    opts.Since.UTC().Format(time.RFC3339),
+					}, "History already reaches %s (stopping).\n", opts.Since.Local().Format("2006-01-02"))
+					return nil
+				}
 
 				resp, err := requestAnchor(ctx, oldest)
 				if errors.Is(err, errResponseTimeout) && ctx.Err() == nil {
@@ -262,23 +281,26 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
 				newOldest, err := a.db.GetOldestMessageInfo(chatStr)
 				// A retry's newer anchor is not progress past the original oldest row.
 				if err == nil && newOldest.MsgID == oldest.MsgID {
+					stopReason = "no_older_messages_added"
 					a.emitOrPrint("backfill_stopped", map[string]any{
 						"chat_jid": chatStr,
-						"reason":   "no_older_messages_added",
+						"reason":   stopReason,
 					}, "No older messages were added (stopping).\n")
 					return nil
 				}
 				if resp.messages <= 0 {
+					stopReason = "no_messages_returned"
 					a.emitOrPrint("backfill_stopped", map[string]any{
 						"chat_jid": chatStr,
-						"reason":   "no_messages_returned",
+						"reason":   stopReason,
 					}, "No messages returned (stopping).\n")
 					return nil
 				}
 				if resp.endType == waHistorySync.Conversation_COMPLETE_AND_NO_MORE_MESSAGE_REMAIN_ON_PRIMARY {
+					stopReason = "start_of_history_reached"
 					a.emitOrPrint("backfill_stopped", map[string]any{
 						"chat_jid": chatStr,
-						"reason":   "start_of_history_reached",
+						"reason":   stopReason,
 					}, "Reached start of chat history (stopping).\n")
 					return nil
 				}
@@ -291,6 +313,10 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
 	}
 
 	afterCount, _ := a.db.CountMessages()
+	var oldestTS time.Time
+	if oldest, err := a.db.GetOldestMessageInfo(a.canonicalStoreJID(ctx, chat).String()); err == nil {
+		oldestTS = oldest.Timestamp
+	}
 
 	return BackfillResult{
 		ChatJID:        a.canonicalStoreJID(ctx, chat).String(),
@@ -298,6 +324,8 @@ func (a *App) BackfillHistory(ctx context.Context, opts BackfillOptions) (Backfi
 		ResponsesSeen:  responsesSeen,
 		MessagesAdded:  afterCount - beforeCount,
 		MessagesSynced: syncRes.MessagesStored,
+		StopReason:     stopReason,
+		OldestTS:       oldestTS,
 	}, nil
 }
 

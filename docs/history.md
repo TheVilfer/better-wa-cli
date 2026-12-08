@@ -8,8 +8,8 @@ Read when: trying to fetch older messages for a known chat.
 
 ```bash
 wacli history coverage [--query TEXT] [--kind KIND] [--include-blocked] [--only-actionable]
-wacli history fill --dry-run [--query TEXT] [--kind KIND] [--limit 100]
-wacli history backfill --chat JID [--count 50] [--requests N] [--wait 1m] [--idle-exit 5s] [--events]
+wacli history fill (--chat JID… | --query TEXT | --kind KIND) [--since DATE|SPAN] [--count 500] [--requests 100] [--wait 1m] [--limit 100] [--dry-run]
+wacli history backfill --chat JID [--count 50] [--requests N] [--since DATE|SPAN] [--wait 1m] [--idle-exit 5s] [--events]
 ```
 
 ## Coverage and planning
@@ -17,7 +17,15 @@ wacli history backfill --chat JID [--count 50] [--requests N] [--wait 1m] [--idl
 - `history coverage` reads only the local `wacli.db` store.
 - `ready` chats have at least one local message, so `history backfill` has an anchor.
 - `blocked` / `no_local_anchor` chats have no local message yet; run `wacli sync` first.
-- `history fill --dry-run` lists matching ready chats that would be selected for a future multi-chat fill workflow. It does not connect to WhatsApp or write state.
+- `history fill --dry-run` lists matching ready chats that `history fill` would select. It does not connect to WhatsApp or write state.
+
+## Fill several chats
+
+- `history fill` runs `history backfill` for each selected ready chat, one after another, with a fresh connection per chat. Select chats with `--chat` (repeatable), `--query` or `--kind`; without any selection it refuses to run, so it never walks the whole store by accident.
+- Its defaults ask for the most a run allows: `--count 500` messages per request and `--requests 100` per chat.
+- `--since` takes a date (`YYYY-MM-DD`, local time) or a span back from now (`90d`, `6m`, `3y`). A chat stops once its oldest local message is at or before that time; a chat that already reaches it sends no request. `history backfill` takes the same flag.
+- A chat that fails is reported and the next one runs; the command fails only when every chat failed or it was cancelled.
+- `--json` returns `results` (per chat: `chat_jid`, `name`, `oldest_before`, `oldest_after`, `requests_sent`, `messages_added`, `stop_reason`, `error`) and `failed`. `stop_reason` is `since_reached`, `start_of_history_reached`, `no_older_messages_added` or `no_messages_returned`, or empty when the chat used every request. The table output shows the same, with progress on stderr.
 
 ## Limits
 
@@ -38,6 +46,8 @@ wacli history backfill --chat JID [--count 50] [--requests N] [--wait 1m] [--idl
 wacli history coverage --include-blocked
 wacli history coverage --query family --only-actionable
 wacli history fill --dry-run --kind group --limit 20
+wacli history fill --chat 1234567890@s.whatsapp.net --chat 123456789@g.us --since 3y
+wacli history fill --query family --since 2023-01-01 --json
 wacli history backfill --chat 1234567890@s.whatsapp.net --requests 10 --count 50
 wacli history backfill --chat 123456789@g.us --requests 3 --wait 90s
 ```

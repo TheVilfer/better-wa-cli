@@ -54,7 +54,7 @@ Every read: `wacli --account work --read-only --json --compact --max-text 500 â€
 | Read a chat | `messages list --chat <jid> --limit 15` (`--after 2026-11-30`, `--from-them`) |
 | Find a message / file | `messages search "invoice" --limit 10` (+ `--chat`, `--from`, `--has-media --type document`, `--context-before 2`) |
 | Who wrote it? | `from_name`; if absent, `contacts show --jid <from>` |
-| Older history | `history coverage --chat <jid>`; `history backfill` asks the phone |
+| Older history | `history coverage --chat <jid>`; `history fill --chat <jid> --since 3y` asks the phone (see reading.md) |
 
 Unsure of a flag: `wacli help <group> <command>`.
 
