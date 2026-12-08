@@ -1,5 +1,9 @@
 # Changelog
 
+## better-wa-cli 0.3.0 - 2026-12-08
+
+- Onboard: choose on the setup page how much history the phone sends while linking: about 3 months, up to a year, up to 3 years, or all the phone sends (a full sync with no day bound). `onboard --history` preselects it; full syncs may carry up to 10 GB (`onboard --history-size-mb`).
+
 ## better-wa-cli 0.2.0 - 2026-12-02
 
 - Link named accounts in the browser and keep inboxes and replies scoped to the selected account.

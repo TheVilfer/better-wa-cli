@@ -3,7 +3,7 @@
 A fork of [openclaw/wacli](https://github.com/openclaw/wacli) for AI agents working on the user's
 own WhatsApp. The binary is still `wacli` and the module path is unchanged, so upstream merges
 stay cheap; the fork has its own semver (`forkVersion` in `cmd/wacli/fork_version.go`, tags `bwa-vX.Y.Z`;
-plain `v` tags are upstream's), and `wacli --version` prints `better-wa-cli 0.2.0 (wacli 0.26.1)`.
+plain `v` tags are upstream's), and `wacli --version` prints `better-wa-cli 0.3.0 (wacli 0.26.1)`.
 
 ## What the fork adds
 
@@ -23,7 +23,8 @@ plain `v` tags are upstream's), and `wacli --version` prints `better-wa-cli 0.2.
   `requireWritable()` is refused at run time.
 - **Browser setup** (`internal/onboard`, `cmd/wacli/onboard.go`): `wacli onboard [--json]` serves a
   one-time page on 127.0.0.1 (random secret path, exact Host, same-origin POSTs, nonce CSP,
-  no referrer) where the user links the device by QR or phone pairing code, waits for the first
+  no referrer) where the user links the device by QR or phone pairing code, picks how much history the
+  phone sends (recent window, or a full sync bounded to 1 or 3 years or unbounded), waits for the first
   history sync (quiet presence) and picks the write mode. The agent gets JSON events only; the QR
   and the pairing code never leave the page. Same pattern as `telegram onboard` in better-tg-cli.
 - **Agent output** (`cmd/wacli/errors_contract.go`, `cmd/wacli/agent_output.go`, `cmd/wacli/inbox.go`):

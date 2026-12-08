@@ -5,7 +5,7 @@
     <img src="assets/banner-light.png" alt="Better-WA-CLI"/>
   </picture>
 
-[![version](https://img.shields.io/badge/version-0.2.0-000000?style=flat&colorA=000000&colorB=000000)](FORK.md)
+[![version](https://img.shields.io/badge/version-0.3.0-000000?style=flat&colorA=000000&colorB=000000)](FORK.md)
 [![based on wacli](https://img.shields.io/badge/based%20on-openclaw%2Fwacli-000000?style=flat&colorA=000000&colorB=000000)](https://github.com/openclaw/wacli)
 [![agent skill](https://img.shields.io/badge/agent-skill-000000?style=flat&colorA=000000&colorB=000000)](skills/better-wa-cli/SKILL.md)
 [![platform](https://img.shields.io/badge/macOS-000000?style=flat&colorA=000000&colorB=000000&logo=apple)](#install)
@@ -58,8 +58,8 @@ Made for agents:
 - **No guessing who gets the message.** Recipients must be a JID or a phone number in every mode;
   a contact name is refused (with the matching candidates, when it resolves), so "Mom" never goes to the wrong chat.
 - **A login the agent never sees.** `wacli onboard` opens a one-time page on 127.0.0.1 where you
-  scan the QR code (rendered locally) or type a pairing code, wait for the history sync and pick
-  the write mode. The agent only gets JSON events: never the QR, the code or your messages.
+  scan the QR code (rendered locally) or type a pairing code, choose how much history to load
+  (about 3 months, up to a year, up to 3 years, or all of it), wait for the history sync and pick the write mode. The agent only gets JSON events: never the QR, the code or your messages.
 - **One JSON contract.** With `--json` every outcome is one envelope on stdout, success or
   failure, with a stable `error_code`, a `hint` for the next step and `candidates` when a name is
   ambiguous. Exit codes tell usage (2), denied (3), writes off (4) and not linked (5) apart.
@@ -94,8 +94,8 @@ brew install thevilfer/tap/better-wa-cli
 ```
 
 No Homebrew or sudo: `curl -fsSL https://github.com/TheVilfer/better-wa-cli/releases/latest/download/install.sh | sh` puts `wacli` into `~/.local/bin` after checking its SHA-256
-(`BWA_VERSION=0.2.0` pins a version, `BWA_INSTALL_DIR` picks another folder). Then run
-`wacli --version`: it should print `better-wa-cli 0.2.0 (wacli 0.26.1)`.
+(`BWA_VERSION=0.3.0` pins a version, `BWA_INSTALL_DIR` picks another folder). Then run
+`wacli --version`: it should print `better-wa-cli 0.3.0 (wacli 0.26.1)`.
 
 If you had upstream wacli from Homebrew, remove it first (`brew uninstall wacli`): it has no write
 gate, and the skill checks that `wacli --version` says `better-wa-cli`. Your existing store in

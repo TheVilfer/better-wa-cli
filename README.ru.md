@@ -5,7 +5,7 @@
     <img src="assets/banner-light.png" alt="Better-WA-CLI"/>
   </picture>
 
-[![version](https://img.shields.io/badge/version-0.2.0-000000?style=flat&colorA=000000&colorB=000000)](FORK.md)
+[![version](https://img.shields.io/badge/version-0.3.0-000000?style=flat&colorA=000000&colorB=000000)](FORK.md)
 [![based on wacli](https://img.shields.io/badge/based%20on-openclaw%2Fwacli-000000?style=flat&colorA=000000&colorB=000000)](https://github.com/openclaw/wacli)
 [![agent skill](https://img.shields.io/badge/agent-skill-000000?style=flat&colorA=000000&colorB=000000)](skills/better-wa-cli/SKILL.md)
 [![platform](https://img.shields.io/badge/macOS-000000?style=flat&colorA=000000&colorB=000000&logo=apple)](#установка)
@@ -58,8 +58,9 @@ $ wacli --read-only --json --compact inbox --limit 1 --per-chat 1 | jq -c '.data
 - **Без угадывания получателя.** Получатель — всегда JID или номер телефона. Имя контакта
   отклоняется (с подходящими вариантами, если имя находится), так что «Мама» не уйдёт не в тот чат.
 - **Вход, которого агент не видит.** `wacli onboard` открывает одноразовую страницу на 127.0.0.1:
-  там вы сканируете QR-код (он рисуется локально) или вводите код привязки, ждёте синхронизации
-  истории и выбираете режим записи. Агент получает только JSON-события: ни QR, ни кода, ни ваших
+  там вы сканируете QR-код (он рисуется локально) или вводите код привязки, выбираете, сколько
+  истории загрузить (около 3 месяцев, до года, до 3 лет или всю), ждёте синхронизации и выбираете
+  режим записи. Агент получает только JSON-события: ни QR, ни кода, ни ваших
   сообщений.
 - **Единый JSON.** С `--json` любой исход — один конверт в stdout, успех или ошибка, со стабильным
   `error_code`, подсказкой `hint` и вариантами `candidates`, если имя неоднозначно. Коды выхода
@@ -96,8 +97,8 @@ brew install thevilfer/tap/better-wa-cli
 ```
 
 Без Homebrew и sudo: `curl -fsSL https://github.com/TheVilfer/better-wa-cli/releases/latest/download/install.sh | sh` кладёт `wacli` в `~/.local/bin`, предварительно сверив SHA-256
-(`BWA_VERSION=0.2.0` фиксирует версию, `BWA_INSTALL_DIR` задаёт другую папку). Потом выполните
-`wacli --version`: должно быть `better-wa-cli 0.2.0 (wacli 0.26.1)`.
+(`BWA_VERSION=0.3.0` фиксирует версию, `BWA_INSTALL_DIR` задаёт другую папку). Потом выполните
+`wacli --version`: должно быть `better-wa-cli 0.3.0 (wacli 0.26.1)`.
 
 Если стоял исходный wacli из Homebrew, сначала удалите его (`brew uninstall wacli`): в нём нет
 защиты записи, а скилл проверяет, что `wacli --version` начинается с `better-wa-cli`.
